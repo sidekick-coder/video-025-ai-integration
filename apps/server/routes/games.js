@@ -13,7 +13,7 @@ router.get('/', (req, res) => {
 router.get('/:id', (req, res) => {
     const game = collection.findById(req.params.id)
 
-    res.json(games)
+    res.json(game)
 })
 
 router.post('/', (req, res) => {

@@ -12,7 +12,12 @@ async function request(path, options) {
 
     url.pathname = path
 
-    const response = await fetch(url, options)
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            'Content-type': 'application/json'
+        },
+    })
 
     return response.json()
 }
@@ -28,9 +33,7 @@ async function post(path, data, options) {
     return request(path, {
         ...options,
         body: JSON.stringify(data),
-        headers: {
-            'Content-type': 'application/json'
-        },
+        
         method: 'POST'
     })
 }

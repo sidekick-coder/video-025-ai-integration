@@ -51,7 +51,10 @@ onMounted(load)
                     <div class="flex-1">
                         {{  g.name }}
                     </div>
-                    <div>
+                    <div class="flex gap-x-2">
+                        <router-link class="text-sm bg-purple-500 rounded px-4 py-2" :to="`/games/${g.id}`">
+                            View
+                        </router-link>
                         <button class="text-sm bg-red-500 rounded px-4 py-2" @click="destroy(g.id)">
                             Delete
                         </button>
