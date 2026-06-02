@@ -1,15 +1,14 @@
 import express from 'express'
+import gamesRouter from './routes/games.js'
 
-const PORT = 3000
+const PORT = 3333
 const HOST = 'localhost'
 
 const app = express()
 
-app.get('/', (req, res) => {
-    res.json({
-        message: 'hello word'
-    })
-})
+app.use(express.json())
+
+app.use('/api/games', gamesRouter)
 
 app.listen(PORT, HOST, (error) => {
     if (error) {
