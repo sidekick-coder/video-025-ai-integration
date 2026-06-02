@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+body {
+    @apply bg-zinc-900 text-white;
+}
+
+button {
+    @apply cursor-pointer;
+}

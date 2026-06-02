@@ -1,4 +1,5 @@
 import express from 'express'
+import cors from 'cors'
 import gamesRouter from './routes/games.js'
 
 const PORT = 3333
@@ -6,6 +7,7 @@ const HOST = 'localhost'
 
 const app = express()
 
+app.use(cors({ origin: '*' }))
 app.use(express.json())
 
 app.use('/api/games', gamesRouter)
