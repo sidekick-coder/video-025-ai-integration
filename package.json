@@ -1,0 +1,18 @@
+{
+  "name": "sc_video-025-ai-integration",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "npm --prefix apps/server install && npm --prefix apps/client install",
+    "dev": "npx concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "server:dev": "npm --prefix apps/server run dev",
+    "client:dev": "npm --prefix apps/client run dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  }
+}
