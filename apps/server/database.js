@@ -8,17 +8,24 @@ export default class Collection {
 
     /** @type {string | undefined} */
     filename = undefined
+    
+    /** @type {any[]} */
+    data = []
 
     constructor(name) {
         this.filename = path.resolve(DATA_FOLDER, `${name}.json`)
 
         if (!fs.existsSync(this.filename)) {
-            this.save([])
+            return this.save([])
         }
+
+        const text = fs.readFileSync(this.filename, 'utf-8')
+
+        this.data = JSON.parse(text)
     }
 
-    save(data) {
-        const text = JSON.stringify(data, null, 4)
+    save() {
+        const text = JSON.stringify(this.data, null, 4)
 
         fs.writeFileSync(this.filename, text)
     }
@@ -28,54 +35,44 @@ export default class Collection {
      * @returns {Recrod<string, any>[]}
      */
     list() {
-        const text = fs.readFileSync(this.filename, 'utf-8')
-
-        return JSON.parse(text)
+        return this.data
     }
 
-    create(data) {
-        data.id = randomUUID()
+    create(payload) {
+        payload.id = randomUUID()
 
-        const items = this.list()
+        this.data.push(payload)
 
-        items.push(data)
+        this.save()
 
-        this.save(items)
-
-        return data
+        return payload
     }
 
     findById(id){
-        const items = this.list()
-
-        const item = items.find(i => i.id == id)
+        const item = this.data.find(i => i.id == id)
 
         if (!item) throw new Error('Not found')
 
         return item
     }
 
-    updateById(id, data) {
-        const items = this.list()
-
-        const item = items.find(i => i.id == id)
+    updateById(id, payload) {
+        const item = this.data.find(i => i.id == id)
 
         if (!item) throw new Error('Not found')
 
-        Object.assign(item, data)
+        Object.assign(item, payload)
 
-        this.save(items)
+        this.save()
     }
 
     deleteById(id){
-        const items = this.list()
-
-        const index = items.find(i => i.id == id)
+        const index = this.data.find(i => i.id == id)
 
         if (index === -1) throw new Error('Not found')
 
-        items.splice(index, 1)
+        this.data.splice(index, 1)
 
-        this.save(items)
+        this.save()
     }
 }

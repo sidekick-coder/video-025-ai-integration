@@ -1,44 +1,56 @@
 import { Router } from "express";
+import fs from 'fs'
 import Collection from "../database.js";
-import { getGameResult } from '../utils/getGameResult.js'
+import { getGameResult, getStatus } from '../utils/getGameResult.js'
 import { createState } from '../utils/createState.js'
+import path from "path";
+import { createPrompt, executePrompt } from "../services/ai.js";
+import GameCollection from "../collections/GameCollection.js";
 
 const router = Router()
-const collection = new Collection('games')
 
 router.get('/', (req, res) => {
-    const games = collection.list()
+    const games = GameCollection.list()
 
     res.json(games)
 })
 
 router.get('/:id', (req, res) => {
-    const game = collection.findById(req.params.id)
+    const game = GameCollection.findById(req.params.id)
 
     res.json(game)
 })
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
     const payload = req.body || {}
 
-    const length = collection.list().length + 1
+    const length = GameCollection.list().length + 1
 
     payload.name = payload.name || `Game ${length}`
     payload.player_side = Math.floor(Math.random() * 2)
     payload.status = "playing"
     payload.winner = null
     payload.state = [createState()]
+    payload.start_side = Math.floor(Math.random() * 2)
 
-    const game = collection.create(payload)
+    let game = GameCollection.create(payload)
 
-    res.json(game)
+    if (game.start_side === game.player_side) {
+        return res.json(game)
+    }
+
+    await GameCollection.addAiAction(game.id)
+
+    game = GameCollection.findById(game.id)
+
+    return res.json(game)
 })
 
 router.patch('/:id', (req, res) => {
     const id = req.params.id
     const payload = req.body
 
-    collection.updateById(id, {
+    GameCollection.updateById(id, {
         name: payload.name
     })
 
@@ -48,17 +60,17 @@ router.patch('/:id', (req, res) => {
 router.delete('/:id', (req, res) => {
     const id = req.params.id
 
-    collection.deleteById(id)
+    GameCollection.deleteById(id)
 
     res.json({ success: true })
 })
 
 
-router.post('/:id/action', (req, res) => {
+router.post('/:id/action', async (req, res) => {
     const position = req.body.position
     const id = req.params.id
 
-    const game = collection.findById(id)
+    let game = GameCollection.findById(id)
 
     if (game.status !== 'playing') {
         throw new Error("Game already ended");
@@ -78,25 +90,17 @@ router.post('/:id/action', (req, res) => {
 
     newState[position] = playerSide
 
-    const emptyPositions = Object.keys(newState).filter((k) => newState[k] === null)
-
-    if (emptyPositions.length) {
-        const index = Math.floor(Math.random() * emptyPositions.length)
-        
-        const key = emptyPositions[index]
-
-        newState[key] = playerSide === 0 ? 1 : 0
-    }
-
-    const result = getGameResult(newState)
-
     state.unshift(newState)
 
-    collection.updateById(id, {
-        state,
-        status: result.status,
-        winner: result.winner
-    })
+    GameCollection.updateById(id, { state })
+
+    GameCollection.updateStatus(id)
+
+    game = GameCollection.findById(id)
+
+    if (game.status === 'playing') {
+        await GameCollection.addAiAction(game.id)
+    }
 
     res.json({ success: true })
 })

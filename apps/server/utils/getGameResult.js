@@ -43,3 +43,11 @@ export function getGameResult(state) {
     winner: null,
   }
 }
+
+export function isDraw(state) {
+  return getGameResult(state).status === 'draw'
+}
+
+export function getStatus(state){
+  return getGameResult(state).status
+}

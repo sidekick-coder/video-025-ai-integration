@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router';
 const router = useRouter()
 const games = ref([])
 const name = ref('')
+const saving = ref(false)
 
 async function load() {
     const response = await fetcher.get('/api/games')
@@ -14,13 +15,18 @@ async function load() {
 }
 
 async function create(){
+    saving.value = true
+
     const game = await fetcher.post('/api/games', {
         name: name.value
     })
 
     name.value = ''
 
+    saving.value = false
+    
     router.push(`/games/${game.id}`)
+
 }
 
 async function destroy(id){
@@ -44,7 +50,14 @@ onMounted(load)
 
             <div class="w-full mb-10 flex gap-x-4">
                 <input v-model="name" type="text" placeholder="Name" class="flex-1 outline-none bg-zinc-700 px-4 py-3 rounded">
-                <button class="text-sm bg-purple-500 rounded px-4 py-2" @click="create">Create</button>
+                <button 
+                    class="text-sm bg-purple-500 rounded px-4 py-2" 
+                    :class="[saving ? 'animate-pulse' : '']"
+                    :disabled="saving"
+                    @click="create" 
+                >
+                    {{ saving ? 'Creating...' : 'Create' }}
+                </button>
             </div>
 
             <div v-if="!games.length" class="bg-zinc-800 rounded text-center text-zinc-500 w-full p-4">
