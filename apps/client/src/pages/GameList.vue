@@ -1,7 +1,9 @@
 <script setup>
 import { fetcher } from '@/utils/fetcher';
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
+const router = useRouter()
 const games = ref([])
 const name = ref('')
 
@@ -12,19 +14,21 @@ async function load() {
 }
 
 async function create(){
-    await fetcher.post('/api/games', {
+    const game = await fetcher.post('/api/games', {
         name: name.value
     })
 
     name.value = ''
 
-    await load()
+    router.push(`/games/${game.id}`)
 }
 
 async function destroy(id){
-    await fetcher.delete(`/api/games/${id}`)
+    const index = games.value.findIndex(g => g.id === id)
 
-    await load()
+    games.value.splice(index, 1)
+
+    await fetcher.delete(`/api/games/${id}`)
 }
 
 onMounted(load)
@@ -40,7 +44,7 @@ onMounted(load)
 
             <div class="w-full mb-10 flex gap-x-4">
                 <input v-model="name" type="text" placeholder="Name" class="flex-1 outline-none bg-zinc-700 px-4 py-3 rounded">
-                <button class="text-sm bg-purple-500 rounded px-4 py-2" :disabled="!name" @click="create">Create</button>
+                <button class="text-sm bg-purple-500 rounded px-4 py-2" @click="create">Create</button>
             </div>
 
             <div v-if="!games.length" class="bg-zinc-800 rounded text-center text-zinc-500 w-full p-4">
